@@ -72,7 +72,6 @@ export const menu: MenuCategory[] = [
     unit: "pizzas",
     visual: "pizza-tomate",
     orderLabel: "Pizza",
-    subtitle: "Toutes garnies d'emmental râpé.",
     items: [
       {
         id: "p-4-fromages",
@@ -220,6 +219,13 @@ export const menu: MenuCategory[] = [
         description:
           "Crème liquide, emmental râpé, poulet fumé, champignons, pomme de terre, olives",
       },
+      {
+        // Préfixe « pe- » gardé : les paniers enregistrés retrouvent ce plat.
+        id: "pe-lardons-creme",
+        name: "Lardons à la crème",
+        price: 15,
+        description: "Crème, emmental râpé, lardons, miel",
+      },
     ],
   },
   {
@@ -269,12 +275,6 @@ export const menu: MenuCategory[] = [
         description:
           "Crème, emmental râpé, langouste, oignons, poivrons, origan",
         tags: ["poisson"],
-      },
-      {
-        id: "pe-lardons-creme",
-        name: "Lardons à la crème",
-        price: 15,
-        description: "Crème, emmental râpé, lardons, miel",
       },
       {
         id: "pe-oceane",
