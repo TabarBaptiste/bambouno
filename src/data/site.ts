@@ -19,7 +19,7 @@ export const site = {
   tagline: "Pizzas, crêpes & friands - cuits au feu, servis chaud.",
   // creole: "Nou ka fè'y pou'w.",
   description:
-    "Pizzeria à emporter au Gros-Morne. Pizzas base tomate ou crème, pizzas pêcheur, crêpes salées et sucrées, friands et boissons. Commande par téléphone ou WhatsApp, du lundi au samedi à partir de 17h30.",
+    "Bambouno Pizza, au Gros-Morne : pizzas, crêpes et friands à emporter. Commande par téléphone ou WhatsApp, du lundi au samedi dès 17h30.",
 
   phone: "+596696444122",
   phoneDisplay: "0696 44 41 22",

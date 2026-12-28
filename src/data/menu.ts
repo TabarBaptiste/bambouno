@@ -133,14 +133,14 @@ export const menu: MenuCategory[] = [
       },
       {
         id: "p-margharita",
-        name: "Margharita",
+        name: "Margherita",
         price: 13,
         description: "Sauce tomate, emmental râpé, mozzarella, origan, olives",
         tags: ["vegetarien"],
       },
       {
         id: "p-boucane",
-        name: "La Boucané",
+        name: "La Boucanée",
         price: 15,
         description:
           "Sauce tomate, emmental râpé, poulet boucané, oignons frais, poivrons, origan, sauce barbecue",
@@ -344,9 +344,9 @@ export const menu: MenuCategory[] = [
       },
       {
         id: "f-la-fraicheur",
-        name: "La Fraicheur",
+        name: "La Fraîcheur",
         price: 6.5,
-        description: "Steack, fromage",
+        description: "Steak, fromage",
       },
     ],
   },
@@ -488,7 +488,7 @@ export const menu: MenuCategory[] = [
         id: "cs-orchidee",
         name: "Orchidée",
         price: 8,
-        description: "Steack haché, sauce BBQ, poivrons, oignons, fromage",
+        description: "Steak haché, sauce BBQ, poivrons, oignons, fromage",
       },
       {
         id: "cs-alpinia",

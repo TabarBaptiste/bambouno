@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { site } from "@/data/site";
 
 export function Footer() {
@@ -24,6 +25,18 @@ export function Footer() {
           Les allergènes sont communiqués
           sur demande à la commande.
         </p>
+        <ul className="mt-4 flex flex-wrap gap-x-5 text-sm">
+          {[
+            { href: "/mentions-legales", label: "Mentions légales" },
+            { href: "/confidentialite", label: "Confidentialité" },
+          ].map(({ href, label }) => (
+            <li key={href}>
+              <Link href={href} className="inline-flex min-h-10 items-center text-muted underline underline-offset-4 hover:text-white">
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </footer>
   );

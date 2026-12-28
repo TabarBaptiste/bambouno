@@ -1,24 +1,40 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { countLabel, menu } from "@/data/menu";
 import { CategoryBar } from "@/components/CategoryBar";
 import { MenuItemCard } from "@/components/MenuItemCard";
 import { useSearch } from "@/components/SearchProvider";
 import { SectionTitle } from "@/components/SectionTitle";
-import { filterMenu } from "@/lib/search";
+import { filterMenu, type MenuTag } from "@/lib/search";
+import { ChiliIcon, LeafIcon } from "@/components/icons";
 
 const CATEGORY_IDS = new Set(menu.map((category) => category.id));
+
+const FILTERS = [
+  { tag: "vegetarien", label: "Végétarien", Icon: LeafIcon, color: "text-leaf" },
+  { tag: "epice", label: "Épicé", Icon: ChiliIcon, color: "text-red-text" },
+] as const;
 
 export function MenuBrowser() {
   const { query, setQuery } = useSearch();
   const [pendingAnchor, setPendingAnchor] = useState<string | null>(null);
 
-  const resetFilters = () => setQuery("");
+  const [tags, setTags] = useState<MenuTag[]>([]);
 
-  const filtered = useMemo(() => filterMenu(menu, query, []), [query]);
+  const resetFilters = useCallback(() => {
+    setQuery("");
+    setTags([]);
+  }, [setQuery]);
+
+  const toggle = (tag: MenuTag) =>
+    setTags((current) =>
+      current.includes(tag) ? current.filter((other) => other !== tag) : [...current, tag],
+    );
+
+  const filtered = useMemo(() => filterMenu(menu, query, tags), [query, tags]);
   const resultCount = filtered.reduce((sum, category) => sum + category.items.length, 0);
-  const isFiltering = query.trim().length > 0;
+  const isFiltering = query.trim().length > 0 || tags.length > 0;
 
   // Un lien vers une catégorie masquée par la recherche (header, rubriques) ne
   // mènerait nulle part : on vide la recherche, puis on défile une fois la
@@ -29,12 +45,12 @@ export function MenuBrowser() {
       const id = link?.getAttribute("href")?.slice(1);
       if (!id || !CATEGORY_IDS.has(id) || document.getElementById(id)) return;
       event.preventDefault();
-      setQuery("");
+      resetFilters();
       setPendingAnchor(id);
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
-  }, [setQuery]);
+  }, [resetFilters]);
 
   useEffect(() => {
     if (!pendingAnchor) return;
@@ -60,9 +76,36 @@ export function MenuBrowser() {
           : ""}
       </p>
 
+      <div role="group" aria-label="Filtrer la carte" className="mx-auto flex max-w-3xl flex-wrap items-center gap-2 px-4 pt-6">
+        {FILTERS.map(({ tag, label, Icon, color }) => (
+          <button
+            key={tag}
+            type="button"
+            aria-pressed={tags.includes(tag)}
+            onClick={() => toggle(tag)}
+            className="group inline-flex min-h-10 items-center gap-2 rounded-full border border-control px-4 text-sm text-white transition-colors hover:border-red aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-ink"
+          >
+            {/* Picto décoratif : le texte du bouton le dit déjà. */}
+            <span aria-hidden className={`${color} group-aria-pressed:text-ink`}>
+              <Icon label={label} className="size-4" />
+            </span>
+            {label}
+          </button>
+        ))}
+        {tags.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => setTags([])}
+            className="min-h-10 px-2 text-sm text-muted underline underline-offset-4 hover:text-white"
+          >
+            Retirer les filtres
+          </button>
+        ) : null}
+      </div>
+
       {filtered.length === 0 ? (
         <div className="mx-auto max-w-3xl px-4 py-16 text-center text-muted">
-          <p>Rien ne correspond à cette recherche. Appelez-nous, on trouvera.</p>
+          <p>Aucun plat ne correspond. Appelez-nous, on trouvera.</p>
           <button type="button" onClick={resetFilters} className="btn-ghost mt-6 text-sm">
             Voir toute la carte
           </button>

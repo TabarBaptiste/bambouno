@@ -13,6 +13,8 @@ import {
   cartCount,
   cartTotal,
   MAX_NAME_LENGTH,
+  MAX_PHONE_LENGTH,
+  MAX_REMARKS_LENGTH,
   orderName,
   sanitize,
   type CartLine,
@@ -20,6 +22,8 @@ import {
 
 const STORAGE_KEY = "bambouno.cart.v1";
 const NAME_KEY = "bambouno.name.v1";
+const PHONE_KEY = "bambouno.phone.v1";
+const REMARKS_KEY = "bambouno.remarks.v1";
 
 type OrderContextValue = {
   lines: CartLine[];
@@ -32,6 +36,11 @@ type OrderContextValue = {
   /** Prénom du client, repris dans le message WhatsApp. */
   name: string;
   setName: (name: string) => void;
+  /** Facultatifs, repris eux aussi dans le message. */
+  phone: string;
+  setPhone: (phone: string) => void;
+  remarks: string;
+  setRemarks: (remarks: string) => void;
 };
 
 type CartAction = { kind: "add" | "remove"; id: string } | { kind: "clear" };
@@ -48,6 +57,8 @@ function describeCart(lines: CartLine[]): string {
 export function OrderProvider({ children }: { children: React.ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
   const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [remarks, setRemarks] = useState("");
   // Dernière action, pour l'annonce faite aux lecteurs d'écran.
   const [lastAction, setLastAction] = useState<CartAction | null>(null);
   // Tant que le stockage n'est pas relu, on n'écrit rien : sinon le panier
@@ -61,7 +72,11 @@ export function OrderProvider({ children }: { children: React.ReactNode }) {
     try {
       const stored = window.localStorage.getItem(STORAGE_KEY);
       if (stored) setLines(sanitize(JSON.parse(stored)));
-      setName(window.localStorage.getItem(NAME_KEY)?.slice(0, MAX_NAME_LENGTH) ?? "");
+      const read = (key: string, max: number) =>
+        window.localStorage.getItem(key)?.slice(0, max) ?? "";
+      setName(read(NAME_KEY, MAX_NAME_LENGTH));
+      setPhone(read(PHONE_KEY, MAX_PHONE_LENGTH));
+      setRemarks(read(REMARKS_KEY, MAX_REMARKS_LENGTH));
     } catch {
       // Stockage indisponible (navigation privée, quota) : on démarre à vide.
     }
@@ -73,10 +88,12 @@ export function OrderProvider({ children }: { children: React.ReactNode }) {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
       window.localStorage.setItem(NAME_KEY, name);
+      window.localStorage.setItem(PHONE_KEY, phone);
+      window.localStorage.setItem(REMARKS_KEY, remarks);
     } catch {
       // Idem : la persistance est un confort, pas une fonctionnalité critique.
     }
-  }, [lines, name, loaded]);
+  }, [lines, name, phone, remarks, loaded]);
 
   const add = useCallback((id: string) => {
     if (!resolveLine(id)) return;
@@ -103,6 +120,8 @@ export function OrderProvider({ children }: { children: React.ReactNode }) {
 
   const clear = useCallback(() => {
     setLines([]);
+    // Les remarques portent sur cette commande-là, pas sur la suivante.
+    setRemarks("");
     setLastAction({ kind: "clear" });
   }, []);
 
@@ -126,8 +145,12 @@ export function OrderProvider({ children }: { children: React.ReactNode }) {
       clear,
       name,
       setName,
+      phone,
+      setPhone,
+      remarks,
+      setRemarks,
     };
-  }, [lines, add, remove, clear, name]);
+  }, [lines, add, remove, clear, name, phone, remarks]);
 
   return (
     <OrderContext.Provider value={value}>

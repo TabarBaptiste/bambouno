@@ -78,13 +78,23 @@ export function cleanName(name: string): string {
   return name.replace(/\s+/g, " ").trim().slice(0, MAX_NAME_LENGTH);
 }
 
+export const MAX_PHONE_LENGTH = 20;
+export const MAX_REMARKS_LENGTH = 200;
+
+/** Champs facultatifs du panier, repris dans le message s'ils sont remplis. */
+export type OrderDetails = { phone?: string; remarks?: string };
+
 /**
  * Message pré-rempli pour WhatsApp. Le prénom permet au restaurant
  * d'appeler le client au retrait ; l'heure se règle dans la conversation.
  * Pas de prix : c'est le restaurant qui confirme le montant. Liste à plat,
  * dans l'ordre de la carte, chaque plat précédé de son type pour se lire seul.
  */
-export function buildOrderMessage(lines: CartLine[], name = ""): string {
+export function buildOrderMessage(
+  lines: CartLine[],
+  name = "",
+  { phone = "", remarks = "" }: OrderDetails = {},
+): string {
   const rows = sortByMenu(lines)
     .map((line) => {
       if (!resolveLine(line.id)) return null;
@@ -101,16 +111,25 @@ export function buildOrderMessage(lines: CartLine[], name = ""): string {
     return `${greeting}\n\nJe voudrais passer une commande.`;
   }
 
+  const callback = phone.trim().slice(0, MAX_PHONE_LENGTH);
+  const note = remarks.trim().slice(0, MAX_REMARKS_LENGTH);
+  const extras = [
+    ...(note ? [`Remarques : ${note}`] : []),
+    ...(callback ? [`Téléphone de rappel : ${callback}`] : []),
+  ];
+
   return [
     greeting,
     "",
     "Je voudrais commander :",
     ...rows,
     "",
+    ...(extras.length ? [...extras, ""] : []),
     "À quelle heure puis-je venir récupérer ?",
   ].join("\n");
 }
 
-export function whatsappUrl(lines: CartLine[], name = ""): string {
-  return `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(buildOrderMessage(lines, name))}`;
+export function whatsappUrl(lines: CartLine[], name = "", details: OrderDetails = {}): string {
+  const text = buildOrderMessage(lines, name, details);
+  return `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;
 }

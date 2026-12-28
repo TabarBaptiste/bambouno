@@ -389,3 +389,45 @@ test("la puce active se recale même si le défilement arrive après le verrou d
   await expect(page.locator("#bieres")).toBeInViewport();
   await expect(bar.getByRole("link", { name: "Bières" })).toHaveAttribute("aria-current", "true");
 });
+
+test("le premier écran dit quoi et où", async ({ page }) => {
+  await page.goto("/");
+  const title = page.getByRole("heading", { level: 1 });
+  await expect(title).toContainText("à emporter");
+  await expect(page.locator("#top")).toContainText("Route nationale, Gros-Morne");
+});
+
+test("les filtres se combinent avec la recherche et se retirent", async ({ page }) => {
+  await page.goto("/");
+  const veggie = page.getByRole("button", { name: "Végétarien", exact: true });
+  await veggie.click();
+  await expect(veggie).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("heading", { name: /4 Fromages/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Exotique/ })).toHaveCount(0);
+
+  await search(page, "banane");
+  await expect(page.getByRole("heading", { name: /À la banane/ })).toBeVisible();
+  await page.getByRole("button", { name: "Épicé" }).click();
+  await expect(page.getByText("Aucun plat ne correspond. Appelez-nous")).toBeVisible();
+
+  await page.getByRole("button", { name: "Retirer les filtres" }).click();
+  await expect(page.getByRole("heading", { name: /À la banane/ })).toBeVisible();
+});
+
+test("la barre de rubriques montre qu'elle défile", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/");
+  const right = page.locator("[data-fleche='droite']");
+  await expect(right).toBeVisible();
+  await expect(page.locator("[data-fleche='gauche']")).toHaveCount(0);
+  await right.click();
+  await expect(page.locator("[data-fleche='gauche']")).toBeVisible();
+});
+
+test("le pied de page mène aux pages légales", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Mentions légales" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Mentions légales" })).toBeVisible();
+  await page.getByRole("contentinfo").getByRole("link", { name: "Confidentialité" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Confidentialité" })).toBeVisible();
+});

@@ -5,7 +5,15 @@ import { formatPrice, resolveLine } from "@/data/menu";
 import { useOrder } from "@/components/OrderProvider";
 import { useOpenState } from "@/components/useOpenState";
 import { NewTabHint } from "@/components/NewTabHint";
-import { cleanName, MAX_NAME_LENGTH, orderName, sortByMenu, whatsappUrl } from "@/lib/order";
+import {
+  cleanName,
+  MAX_NAME_LENGTH,
+  MAX_PHONE_LENGTH,
+  MAX_REMARKS_LENGTH,
+  orderName,
+  sortByMenu,
+  whatsappUrl,
+} from "@/lib/order";
 import { WhatsAppIcon } from "@/components/icons";
 import { track } from "@/lib/analytics";
 
@@ -102,12 +110,15 @@ export function OrderBar() {
 }
 
 function CartPanel({ onClose }: { onClose: () => void }) {
-  const { lines, count, total, add, remove, clear, name, setName } = useOrder();
+  const { lines, count, total, add, remove, clear, name, setName, phone, setPhone, remarks, setRemarks } =
+    useOrder();
   const [error, setError] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
   const nameId = useId();
   const errorId = useId();
+  const phoneId = useId();
+  const remarksId = useId();
   const closedId = useId();
 
   // Hors horaires, tout fonctionne sauf l'envoi sur WhatsApp : personne ne
@@ -136,7 +147,7 @@ function CartPanel({ onClose }: { onClose: () => void }) {
       return;
     }
     track("whatsapp-click", { articles: count });
-    const url = whatsappUrl(lines, name);
+    const url = whatsappUrl(lines, name, { phone, remarks });
     const opened = window.open(url, "_blank");
     if (opened) opened.opener = null;
     // Fenêtre bloquée (certains navigateurs intégrés) : on part dans l'onglet.
@@ -245,7 +256,7 @@ function CartPanel({ onClose }: { onClose: () => void }) {
               }}
               autoComplete="given-name"
               autoCapitalize="words"
-              enterKeyHint="send"
+              enterKeyHint="next"
               maxLength={MAX_NAME_LENGTH}
               required
               aria-invalid={error || undefined}
@@ -257,6 +268,33 @@ function CartPanel({ onClose }: { onClose: () => void }) {
                 Indiquez votre prénom : on vous appelle avec au moment du retrait.
               </p>
             ) : null}
+
+            <label htmlFor={phoneId} className="mt-4 block font-heading text-base font-semibold uppercase">
+              Téléphone de rappel <span className="normal-case text-muted">(facultatif)</span>
+            </label>
+            <input
+              id={phoneId}
+              type="tel"
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+              autoComplete="tel"
+              enterKeyHint="next"
+              maxLength={MAX_PHONE_LENGTH}
+              className="mt-2 w-full rounded-full border border-control bg-surface px-4 py-3 text-base text-white"
+            />
+
+            <label htmlFor={remarksId} className="mt-4 block font-heading text-base font-semibold uppercase">
+              Remarques <span className="normal-case text-muted">(facultatif)</span>
+            </label>
+            <textarea
+              id={remarksId}
+              value={remarks}
+              onChange={(event) => setRemarks(event.target.value)}
+              rows={2}
+              maxLength={MAX_REMARKS_LENGTH}
+              placeholder="Sans oignons, bien cuite…"
+              className="mt-2 w-full rounded-2xl border border-control bg-surface px-4 py-3 text-base text-white placeholder:text-muted"
+            />
 
             {/* Région live toujours présente : l'annonce suit un passage à « fermé » pendant que le panier est ouvert. */}
             <p id={closedId} role="status" className={closed ? "mt-5 text-sm text-white" : "sr-only"}>

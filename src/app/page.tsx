@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { MenuBrowser } from "@/components/MenuBrowser";
 import { OrderBar } from "@/components/OrderBar";
 import { OrderProvider } from "@/components/OrderProvider";
+import { Reviews } from "@/components/Reviews";
 import { SearchProvider } from "@/components/SearchProvider";
 import { SectionTitle } from "@/components/SectionTitle";
 
@@ -40,6 +41,7 @@ export default function HomePage() {
 
           <div data-hors-recherche>
             <InfoSection />
+            <Reviews />
           </div>
         </main>
         <div data-hors-recherche>

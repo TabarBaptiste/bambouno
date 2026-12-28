@@ -80,6 +80,14 @@ test.describe("accessibilité (axe, WCAG 2.2 AA)", () => {
     await expectNoAxeViolations(page, "nav[aria-label='Aller à une rubrique']");
   });
 
+  for (const path of ["/mentions-legales", "/confidentialite"]) {
+    test(`page ${path}`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expectNoAxeViolations(page);
+    });
+  }
+
   test("page 404", async ({ page }) => {
     const response = await page.goto("/page-inexistante");
     expect(response?.status()).toBe(404);

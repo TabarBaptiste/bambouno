@@ -82,6 +82,15 @@ describe("message WhatsApp", () => {
     expect(message).not.toMatch(/€|total/i);
   });
 
+  it("reprend les remarques et le téléphone de rappel, seulement s'ils sont remplis", () => {
+    const lines = [{ id: pizza.id, quantity: 1 }];
+    const message = buildOrderMessage(lines, "Léa", { phone: " 0696 00 00 00 ", remarks: "Sans oignons" });
+    expect(message).toContain("Remarques : Sans oignons\nTéléphone de rappel : 0696 00 00 00");
+    expect(buildOrderMessage(lines, "Léa", { phone: "  ", remarks: "" })).toBe(
+      buildOrderMessage(lines, "Léa"),
+    );
+  });
+
   it("encode le message dans l'URL wa.me", () => {
     const lines = [{ id: pizza.id, quantity: 1 }];
     const url = new URL(whatsappUrl(lines, "Léa"));

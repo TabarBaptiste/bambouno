@@ -1,8 +1,9 @@
 import { OpenBadge } from "@/components/OpenBadge";
+import { site } from "@/data/site";
 
 /**
- * En-tête court : qui, où, ouvert ou pas. Le client vient pour commander,
- * la carte doit arriver dans le premier écran.
+ * En-tête court : quoi, où, ouvert ou pas. Le nom et l'appel sont déjà dans le
+ * header, et la carte doit arriver dans le premier écran.
  */
 export function Hero() {
   return (
@@ -21,8 +22,11 @@ export function Hero() {
         >
           <span className="text-white">Pizzas & crêpes</span>
           <br />
-          <span className="text-red">au Gros-Morne</span>
+          <span className="text-red">à emporter</span>
         </h1>
+        <p className="mt-4 text-muted">
+          {site.address.street}, {site.address.city}
+        </p>
       </div>
     </section>
   );

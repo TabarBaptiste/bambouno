@@ -60,6 +60,32 @@ export function CategoryBar({ categories }: { categories: MenuCategory[] }) {
 
   useEffect(() => () => window.clearTimeout(unlockTimer.current), []);
 
+  // Côtés où des puces sont cachées : un fondu et une flèche le signalent.
+  const [more, setMore] = useState({ left: false, right: false });
+  useEffect(() => {
+    const scroller = list.current;
+    if (!scroller) return;
+    const measure = () => {
+      const left = scroller.scrollLeft > 4;
+      const right = scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 4;
+      setMore((current) =>
+        current.left === left && current.right === right ? current : { left, right },
+      );
+    };
+    measure();
+    scroller.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      scroller.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, [ids]);
+
+  const slide = (direction: 1 | -1) => {
+    const scroller = list.current;
+    scroller?.scrollBy({ left: direction * scroller.clientWidth * 0.7, behavior: "smooth" });
+  };
+
   // Recentre la puce active dans la barre, sans jamais faire défiler la page.
   useEffect(() => {
     const scroller = list.current;
@@ -90,10 +116,10 @@ export function CategoryBar({ categories }: { categories: MenuCategory[] }) {
 
   return (
     <div className="sticky top-16 z-20 border-b border-hairline bg-ink short:static">
-      <nav aria-label="Aller à une rubrique" className="mx-auto max-w-5xl">
+      <nav aria-label="Aller à une rubrique" className="relative mx-auto max-w-5xl">
         <ul
           ref={list}
-          className="flex gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex scroll-px-12 gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {categories.map((category) => (
             <li key={category.id} className="shrink-0">
@@ -113,6 +139,29 @@ export function CategoryBar({ categories }: { categories: MenuCategory[] }) {
             </li>
           ))}
         </ul>
+        {/*
+          Raccourcis pour la souris et le doigt, hors tabulation : au clavier,
+          le focus d'une puce fait déjà défiler la barre.
+        */}
+        {([-1, 1] as const).map((direction) =>
+          (direction < 0 ? more.left : more.right) ? (
+            <button
+              key={direction}
+              type="button"
+              tabIndex={-1}
+              aria-hidden
+              data-fleche={direction < 0 ? "gauche" : "droite"}
+              onClick={() => slide(direction)}
+              className={`absolute inset-y-0 flex w-12 items-center text-2xl text-white ${
+                direction < 0
+                  ? "left-0 justify-start bg-gradient-to-r from-ink from-50% to-transparent pl-2"
+                  : "right-0 justify-end bg-gradient-to-l from-ink from-50% to-transparent pr-2"
+              }`}
+            >
+              {direction < 0 ? "‹" : "›"}
+            </button>
+          ) : null,
+        )}
       </nav>
     </div>
   );
